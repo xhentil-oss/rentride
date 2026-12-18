@@ -24,6 +24,7 @@ import { trackEvent } from "../lib/track";
 import { useLocale } from "../hooks/useLocale";
 import { useSiteLogo } from "../hooks/useSiteLogo";
 import LLink from "./LLink";
+import { switchPath, type Lang } from "../lib/routes";
 
 // Google Identity Services — loaded lazily when the auth dropdown opens.
 const GSI_SRC = "https://accounts.google.com/gsi/client";
@@ -100,23 +101,76 @@ function GoogleSignInButton({ onCredential, onError }: { onCredential: (c: strin
   return <div ref={divRef} className="flex justify-center" />;
 }
 
+const LANG_INFO: Record<string, { flag: string; code: string; label: string }> = {
+  sq: { flag: "🇦🇱", code: "AL", label: "Shqip" },
+  en: { flag: "🇬🇧", code: "EN", label: "English" },
+  fr: { flag: "🇫🇷", code: "FR", label: "Français" },
+  es: { flag: "🇪🇸", code: "ES", label: "Español" },
+  it: { flag: "🇮🇹", code: "IT", label: "Italiano" },
+  de: { flag: "🇩🇪", code: "DE", label: "Deutsch" },
+  pl: { flag: "🇵🇱", code: "PL", label: "Polski" },
+  cs: { flag: "🇨🇿", code: "CZ", label: "Čeština" },
+  he: { flag: "🇮🇱", code: "HE", label: "עברית" },
+};
+const ORDER = ["sq", "en", "de", "it", "fr", "es", "pl", "cs", "he"] as const;
+
+/**
+ * All languages as real links (crawlable), always open.
+ *  - "bar":  compact flag + code row for the desktop top bar
+ *  - "grid": 3×3 flag + name buttons for the mobile menu (big tap targets)
+ */
+function LanguageLinks({ variant, onSelect }: { variant: "bar" | "grid"; onSelect?: () => void }) {
+  const { lang } = useLocale();
+  const location = useLocation();
+  return (
+    <ul className={variant === "bar" ? "flex items-center gap-0.5" : "grid grid-cols-3 gap-1.5"}>
+      {ORDER.map((l) => {
+        const info = LANG_INFO[l];
+        const active = lang === l;
+        const to = switchPath(location.pathname, lang, l as Lang) + location.search;
+        return (
+          <li key={l}>
+            <Link
+              to={to}
+              hrefLang={l}
+              title={info.label}
+              aria-label={info.label}
+              aria-current={active ? "page" : undefined}
+              onClick={onSelect}
+              className={
+                variant === "bar"
+                  ? `inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium no-underline transition-colors ${
+                      active ? "bg-white/15 text-white font-semibold" : "text-neutral-400 hover:text-white hover:bg-white/10"
+                    }`
+                  : `flex items-center gap-2 px-2.5 py-2.5 rounded-lg text-xs no-underline border transition-colors ${
+                      active
+                        ? "bg-primary/20 border-primary/50 text-white font-semibold"
+                        : "bg-white/5 border-white/10 text-neutral-200 active:bg-white/10"
+                    }`
+              }
+            >
+              {variant === "bar" ? (
+                // Codes only: flag emoji render as plain letters on Windows desktops.
+                <span className="tracking-wide">{info.code}</span>
+              ) : (
+                <>
+                  <span className="text-base leading-none" aria-hidden="true">{info.flag}</span>
+                  <span className="truncate" lang={l} dir="auto">{info.label}</span>
+                </>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function LanguageSwitcher({ onAfterSelect }: { onAfterSelect?: () => void }) {
   const { lang, switchLang } = useLocale();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const LANG_INFO: Record<string, { flag: string; code: string; label: string }> = {
-    sq: { flag: "🇦🇱", code: "AL", label: "Shqip" },
-    en: { flag: "🇬🇧", code: "EN", label: "English" },
-    fr: { flag: "🇫🇷", code: "FR", label: "Français" },
-    es: { flag: "🇪🇸", code: "ES", label: "Español" },
-    it: { flag: "🇮🇹", code: "IT", label: "Italiano" },
-    de: { flag: "🇩🇪", code: "DE", label: "Deutsch" },
-    pl: { flag: "🇵🇱", code: "PL", label: "Polski" },
-    cs: { flag: "🇨🇿", code: "CZ", label: "Čeština" },
-    he: { flag: "🇮🇱", code: "HE", label: "עברית" },
-  };
-  const ORDER = ["sq", "en", "de", "it", "fr", "es", "pl", "cs", "he"] as const;
   const current = LANG_INFO[lang] ?? LANG_INFO.sq;
 
   // Close dropdown on outside click
@@ -138,7 +192,7 @@ function LanguageSwitcher({ onAfterSelect }: { onAfterSelect?: () => void }) {
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <span className="text-base leading-none">{current.flag}</span>
+        <Globe size={14} weight="regular" className="text-neutral-600" />
         <span>{current.code}</span>
         <CaretDown size={10} weight="bold" className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -780,25 +834,31 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-navy border-b border-navy-light">
-      {/* Trust bar — desktop only */}
+      {/* Top bar — desktop only: trust points (left) + all languages (right).
+          Trust points drop off as the width shrinks so the row never wraps. */}
       <div className="hidden md:block bg-navy-dark text-white text-xs">
-        <div className="max-w-[1440px] mx-auto px-6 py-1.5 flex items-center justify-center gap-6">
+        <div className="max-w-[1440px] mx-auto px-6 py-1.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 xl:gap-6 min-w-0 whitespace-nowrap">
           <span className="flex items-center gap-1.5">
             <Star size={11} weight="fill" className="text-yellow-400" />
             <span className="font-semibold">4.9/5</span>
             <span className="text-neutral-400 mx-1">·</span>
             <span className="text-neutral-300">{t("header.trustClients")}</span>
           </span>
-          <span className="text-neutral-600">|</span>
-          <span className="flex items-center gap-1.5">
+          <span className="hidden lg:inline text-neutral-600">|</span>
+          <span className="hidden lg:flex items-center gap-1.5">
             <SealCheck size={11} weight="fill" className="text-green-400" />
             <span className="text-neutral-300">{t("header.trustNoFees")}</span>
           </span>
-          <span className="text-neutral-600">|</span>
-          <span className="flex items-center gap-1.5">
+          <span className="hidden xl:inline text-neutral-600">|</span>
+          <span className="hidden xl:flex items-center gap-1.5">
             <Headset size={11} weight="fill" className="text-primary" />
             <span className="text-neutral-300">{t("header.trustSupport")}</span>
           </span>
+          </div>
+          <nav aria-label="Language" className="shrink-0">
+            <LanguageLinks variant="bar" />
+          </nav>
         </div>
       </div>
 
@@ -817,7 +877,7 @@ export default function Header() {
               <div className="w-9 h-9 rounded-md bg-gradient-primary flex items-center justify-center">
                 <Car size={20} weight="fill" className="text-white" />
               </div>
-              <span className="font-semibold text-lg text-white leading-tight">
+              <span className="font-semibold text-lg text-white leading-tight whitespace-nowrap">
                 Rent <span className="text-primary">Ride</span>
               </span>
             </>
@@ -826,7 +886,7 @@ export default function Header() {
 
         {/* Desktop Nav */}
         <nav
-          className="hidden md:flex items-center gap-1"
+          className="hidden md:flex items-center gap-0.5 lg:gap-1"
           aria-label="Navigimi kryesor"
         >
           {navLinks.map((link) =>
@@ -834,7 +894,7 @@ export default function Header() {
               <button
                 key={link.anchor}
                 onClick={() => handleNavClick(link)}
-                className={`px-4 py-3 rounded-full text-sm font-medium transition-colors duration-200 no-underline cursor-pointer border-0 bg-transparent ${
+                className={`px-2.5 lg:px-4 py-3 rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-200 no-underline cursor-pointer border-0 bg-transparent ${
                   "text-neutral-200 hover:text-white hover:bg-white/10"
                 }`}
               >
@@ -844,7 +904,7 @@ export default function Header() {
               <LLink
                 key={link.href}
                 to={link.href}
-                className={`px-4 py-3 rounded-full text-sm font-medium transition-colors duration-200 no-underline cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`px-2.5 lg:px-4 py-3 rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-200 no-underline cursor-pointer inline-flex items-center gap-1.5 ${
                   isActive(link.href)
                     ? "text-primary"
                     : "text-neutral-200 hover:text-white hover:bg-white/10"
@@ -862,30 +922,34 @@ export default function Header() {
         </nav>
 
         {/* Desktop Right */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
           <a
             href="tel:+355698145803"
             onClick={() => trackEvent("phone_click")}
-            className="flex items-center gap-2 text-sm text-neutral-200 hover:text-white transition-colors duration-200 no-underline px-3 py-2"
+            className="flex items-center gap-2 text-sm text-neutral-200 hover:text-white transition-colors duration-200 no-underline px-2 xl:px-3 py-2 whitespace-nowrap"
+            aria-label={t("header.phone")}
+            title={t("header.phone")}
           >
             <Phone size={16} weight="regular" />
-            <span>{t("header.phone")}</span>
+            {/* Number text only where there is room; icon alone below xl */}
+            <span className="hidden xl:inline">{t("header.phone")}</span>
           </a>
 
-          <LanguageSwitcher />
           <UserMenu />
 
           <LLink
             to="/rezervo"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors duration-200 no-underline"
+            className="inline-flex items-center justify-center px-4 lg:px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap bg-primary text-primary-foreground hover:bg-primary-hover transition-colors duration-200 no-underline"
           >
             {t("header.bookNow")}
           </LLink>
         </div>
 
-        {/* Mobile hamburger */}
+        {/* Mobile: quick language chip + hamburger */}
+        <div className="md:hidden flex items-center gap-2">
+        <LanguageSwitcher />
         <button
-          className="md:hidden p-2 rounded-md text-white hover:bg-white/10 transition-colors duration-200"
+          className="p-2 rounded-md text-white hover:bg-white/10 transition-colors duration-200"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label={mobileOpen ? "Mbyll menunë" : "Hap menunë"}
           aria-expanded={mobileOpen}
@@ -896,6 +960,7 @@ export default function Header() {
             <List size={24} weight="regular" />
           )}
         </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
@@ -959,8 +1024,13 @@ export default function Header() {
                 <Phone size={16} weight="regular" />
                 <span>{t("header.phone")}</span>
               </a>
-              <div className="px-1">
-                <LanguageSwitcher onAfterSelect={() => setMobileOpen(false)} />
+              <div className="px-1 py-1">
+                <p className="px-1 mb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+                  🌐 Gjuha / Language
+                </p>
+                <nav aria-label="Language">
+                  <LanguageLinks variant="grid" onSelect={() => setMobileOpen(false)} />
+                </nav>
               </div>
               <MobileUserMenu onClose={() => setMobileOpen(false)} />
               <LLink
