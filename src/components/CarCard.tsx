@@ -3,6 +3,7 @@ import LLink from "./LLink";
 import { Users, Briefcase, GasPump, Gear, Star, Fire } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { categoryLabel, transmissionLabel, fuelLabel, statusLabel } from "../i18n/dataLabels";
+import { useShowCarYear } from "../hooks/useShowCarYear";
 interface Car {
   id: string;
   brand: string;
@@ -28,6 +29,7 @@ interface CarCardProps {
 
 function CarCard({ car, className = "" }: CarCardProps) {
   const { t } = useTranslation();
+  const showYear = useShowCarYear();
 
   const statusColor =
     car.status === "Në dispozicion"
@@ -48,7 +50,7 @@ function CarCard({ car, className = "" }: CarCardProps) {
       <LLink to={`/makina/${car.slug}`} className="block relative overflow-hidden" style={{ height: "200px" }} tabIndex={-1}>
         <img
           src={car.image}
-          alt={`${car.brand} ${car.model} ${car.year} me qira Tiranë — ${car.category}, ${car.transmission}`}
+          alt={`${car.brand} ${car.model}${showYear ? ` ${car.year}` : ""} me qira Tiranë — ${car.category}, ${car.transmission}`}
           title={`${car.brand} ${car.model} — €${car.pricePerDay}/ditë`}
           loading="lazy"
           decoding="async"
@@ -87,7 +89,7 @@ function CarCard({ car, className = "" }: CarCardProps) {
               <span className="text-sm font-normal text-neutral-400 whitespace-nowrap">{t("carCard.orSimilar")}</span>
             </h3>
           </LLink>
-          <span className="text-xs text-neutral-500">{car.year}</span>
+          {showYear && <span className="text-xs text-neutral-500">{car.year}</span>}
         </div>
 
         <div className="grid grid-cols-2 gap-2 mb-4">

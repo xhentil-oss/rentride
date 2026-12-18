@@ -50,6 +50,7 @@ import { getSeasonForDate, getSeasonalPricePerDay, calculateSeasonalTotal } from
 import { applyPricingRules, RULE_TYPE_LABELS, getMinDaysRequirement, doesRuleMatch } from "../lib/pricingRules";
 import type { PricingRule, PricingResult } from "../lib/pricingRules";
 import { useLocations } from "../hooks/useLocations";
+import { useShowCarYear, stripEmptyYear } from "../hooks/useShowCarYear";
 import { categoryLabel, transmissionLabel, fuelLabel } from "../i18n/dataLabels";
 import { formatLocationOption } from "../lib/locations";
 import { parseLocalDate, buildLocalDateTime, formatDateInputValue } from "../lib/dateHelpers";
@@ -164,6 +165,7 @@ function getCarImages(baseImage: string): string[] {
 
 export default function CarDetailPage() {
   const { t, i18n } = useTranslation();
+  const showYear = useShowCarYear();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { localePath } = useLocale();
@@ -320,14 +322,14 @@ export default function CarDetailPage() {
   useSEO(
     car
       ? {
-          title: t("carDetail.seo.title", { brand: car.brand, model: car.model, year: car.year, price: effectivePricePerDay }),
-          description: t("carDetail.seo.description", { brand: car.brand, model: car.model, year: car.year, price: effectivePricePerDay, category: car.category, transmission: car.transmission, fuel: car.fuel }),
+          title: stripEmptyYear(t("carDetail.seo.title", { brand: car.brand, model: car.model, year: showYear ? car.year : "", price: effectivePricePerDay })),
+          description: stripEmptyYear(t("carDetail.seo.description", { brand: car.brand, model: car.model, year: showYear ? car.year : "", price: effectivePricePerDay, category: car.category, transmission: car.transmission, fuel: car.fuel })),
           keywords: t("carDetail.seo.keywords", { brand: car.brand, model: car.model, category: car.category.toLowerCase() }),
           canonical: `/makina/${car.slug}`,
           ogImage: car.image,
           ogType: "product",
           structuredData: [
-            buildCarProductSchema({ ...car, rating: schemaRating }),
+            buildCarProductSchema({ ...car, year: showYear ? car.year : null, rating: schemaRating }),
             buildBreadcrumbSchema(
               [
                 { name: t("carDetail.breadcrumb.home"), url: "/" },
@@ -1083,7 +1085,7 @@ export default function CarDetailPage() {
                 <p className="text-sm text-neutral-600 leading-relaxed whitespace-pre-line">{car.description}</p>
               ) : (
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  {t("carDetail.about.text", { brand: car.brand, model: car.model, year: car.year, category: car.category, transmission: car.transmission, fuel: car.fuel, seats: car.seats, luggage: car.luggage })}
+                  {stripEmptyYear(t("carDetail.about.text", { brand: car.brand, model: car.model, year: showYear ? car.year : "", category: car.category, transmission: car.transmission, fuel: car.fuel, seats: car.seats, luggage: car.luggage }))}
                 </p>
               )}
             </div>
@@ -1212,7 +1214,7 @@ export default function CarDetailPage() {
                       <h2 className="text-white text-xl font-bold">
                         {car.brand} {car.model}
                       </h2>
-                      <p className="text-white/60 text-xs mt-0.5">{categoryLabel(t, car.category)} · {car.year}</p>
+                      <p className="text-white/60 text-xs mt-0.5">{categoryLabel(t, car.category)}{showYear ? ` · ${car.year}` : ""}</p>
                     </div>
                     <div className="text-right">
                       <span className="text-white/40 text-xs line-through decoration-red-400/70 block">€{listPrice}/{t("carDetail.bookingCard.perDayShort")}</span>

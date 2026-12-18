@@ -13,6 +13,7 @@ import {
   Spinner,
 } from "@phosphor-icons/react";
 import Footer from "../components/Footer";
+import { useShowCarYear } from "../hooks/useShowCarYear";
 
 const BASE_URL = "https://rentride.al";
 const TODAY = new Date().toISOString().split("T")[0];
@@ -44,6 +45,7 @@ function priorityColor(p: string) {
 }
 
 export default function SitemapPage() {
+  const showYear = useShowCarYear();
   useSEO({
     title: "Harta e faqes",
     description: "Lista e plotë e të gjitha faqeve të Rent Ride. Sitemap dinamik me të gjitha makinat dhe faqet SEO.",
@@ -66,13 +68,13 @@ export default function SitemapPage() {
   const carPages = useMemo(() =>
     uniqueCars.map((car) => ({
       path: `/makina/${car.slug}`,
-      label: `${car.brand} ${car.model} ${car.year}`,
+      label: `${car.brand} ${car.model}${showYear ? ` ${car.year}` : ""}`,
       priority: "0.8",
       changefreq: "weekly",
       section: "Makinat",
       lastmod: new Date(car.updatedAt).toISOString().split("T")[0],
     })),
-  [uniqueCars]);
+  [uniqueCars, showYear]);
 
   const allPages = useMemo(() => [
     ...STATIC_PAGES.map((p) => ({ ...p, lastmod: TODAY })),

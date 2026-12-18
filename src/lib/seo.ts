@@ -355,7 +355,8 @@ export const buildItemListSchema = ({
 export const buildCarProductSchema = (car: {
   brand: string;
   model: string;
-  year: number;
+  /** Omit (null) when the admin hides the car's year. */
+  year?: number | null;
   category: string;
   pricePerDay: number;
   image: string;
@@ -367,18 +368,19 @@ export const buildCarProductSchema = (car: {
   rating?: Rating | null;
 }) => {
   const url = `${SITE_URL}/makina/${car.slug}`;
+  const y = car.year ? ` ${car.year}` : "";
   const schema: Record<string, any> = {
     "@type": ["Product", "Car"],
     "@id": `${url}#product`,
-    name: `${car.brand} ${car.model} (${car.year})`,
-    description: `Makinë me qira ${car.brand} ${car.model} ${car.year}, kategoria ${car.category}. ${car.transmission}, ${car.fuel}, ${car.seats} vende — e disponueshme në Tiranë dhe Aeroportin Nënë Tereza.`,
+    name: `${car.brand} ${car.model}${car.year ? ` (${car.year})` : ""}`,
+    description: `Makinë me qira ${car.brand} ${car.model}${y}, kategoria ${car.category}. ${car.transmission}, ${car.fuel}, ${car.seats} vende — e disponueshme në Tiranë dhe Aeroportin Nënë Tereza.`,
     url,
     image: [
       {
         "@type": "ImageObject",
         url: absoluteImage(car.image),
-        name: `${car.brand} ${car.model} ${car.year} — makinë me qira në Tiranë`,
-        description: `Foto e ${car.brand} ${car.model} ${car.year}, kategoria ${car.category}, me qira në Tiranë`,
+        name: `${car.brand} ${car.model}${y} — makinë me qira në Tiranë`,
+        description: `Foto e ${car.brand} ${car.model}${y}, kategoria ${car.category}, me qira në Tiranë`,
         width: "1200",
         height: "800",
         representativeOfPage: true,
@@ -386,7 +388,7 @@ export const buildCarProductSchema = (car: {
     ],
     brand: { "@type": "Brand", name: car.brand },
     model: car.model,
-    vehicleModelDate: String(car.year),
+    ...(car.year ? { vehicleModelDate: String(car.year) } : {}),
     fuelType: car.fuel,
     vehicleTransmission: car.transmission,
     seatingCapacity: car.seats,

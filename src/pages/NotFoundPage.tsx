@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import LLink from "../components/LLink";
 import { categoryLabel } from "../i18n/dataLabels";
 import { useLocale } from "../hooks/useLocale";
+import { useShowCarYear } from "../hooks/useShowCarYear";
 import { useQuery } from "../hooks/useApi";
 import {
   ArrowLeft,
@@ -20,6 +21,7 @@ import { useSEO } from "../hooks/useSEO";
 export default function NotFoundPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const showYear = useShowCarYear();
   const { localePath } = useLocale();
 
   // A SPA can't return a 404 status from the client, so noindex is the only way
@@ -142,7 +144,7 @@ export default function NotFoundPage() {
                     </div>
                   </div>
                   <div className="p-3 flex items-center justify-between">
-                    <span className="text-xs text-neutral-500">{categoryLabel(t, car.category)} · {car.year}</span>
+                    <span className="text-xs text-neutral-500">{categoryLabel(t, car.category)}{showYear ? ` · ${car.year}` : ""}</span>
                     <span className="text-sm font-bold text-primary">€{car.pricePerDay}{t("notFoundPage.perDay")}</span>
                   </div>
                 </LLink>

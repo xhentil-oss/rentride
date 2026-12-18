@@ -580,6 +580,30 @@ export default function AdminSettings() {
               </div>
 
               <div className="border-t border-border my-6" />
+
+              {/* Show / hide the car's year on the public site */}
+              <div className="mb-2">
+                <h3 className="text-sm font-semibold text-neutral-900">Viti i makinës</h3>
+                <p className="text-xs text-neutral-500 mt-0.5 mb-3">
+                  Shfaq ose fshih vitin e prodhimit të makinave në faqen publike (kartat, faqja e makinës, titujt SEO).
+                  Në panelin e admin-it viti shfaqet gjithmonë.
+                </p>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={settings["fleet_show_year"] !== "false"}
+                    onChange={(e) => handleChange("fleet_show_year", e.target.checked ? "true" : "false")}
+                    className="w-4 h-4 accent-primary"
+                  />
+                  <span className="text-sm text-neutral-700">
+                    {settings["fleet_show_year"] !== "false"
+                      ? "Viti shfaqet në website"
+                      : "Viti është i fshehur në website"}
+                  </span>
+                </label>
+              </div>
+
+              <div className="border-t border-border my-6" />
             </div>
           )}
 

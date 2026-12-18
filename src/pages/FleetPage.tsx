@@ -14,11 +14,13 @@ import CarCard from "../components/CarCard";
 import FAQAccordion from "../components/FAQAccordion";
 import Footer from "../components/Footer";
 import { categoryLabel, transmissionLabel, fuelLabel } from "../i18n/dataLabels";
+import { useShowCarYear } from "../hooks/useShowCarYear";
 
 const ITEMS_PER_PAGE = 9;
 
 export default function FleetPage() {
   const { t } = useTranslation();
+  const showYear = useShowCarYear();
   const [searchParams] = useSearchParams();
   const [activeCategory, setActiveCategory] = useState<string>(searchParams.get("kategoria") ?? "");
   const [activeTransmission, setActiveTransmission] = useState<string>(searchParams.get("transmision") ?? "");
@@ -134,13 +136,13 @@ export default function FleetPage() {
       buildItemListSchema({
         name: fleetTitle,
         items: paginated.map((car) => ({
-          name: `${car.brand} ${car.model} ${car.year}`,
+          name: `${car.brand} ${car.model}${showYear ? ` ${car.year}` : ""}`,
           url: `/makina/${car.slug}`,
           image: car.image,
           price: car.pricePerDay,
         })),
       }),
-    [paginated, fleetTitle],
+    [paginated, fleetTitle, showYear],
   );
 
   // Only `kategoria` and `transmision` live in the URL, so those are the only
