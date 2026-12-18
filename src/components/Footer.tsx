@@ -3,10 +3,29 @@ import LLink from "./LLink";
 import { useTranslation } from "react-i18next";
 import { Car, FacebookLogo, InstagramLogo, MapPin, Phone, EnvelopeSimple } from "@phosphor-icons/react";
 import { useSiteLogo } from "../hooks/useSiteLogo";
+import { Link, useLocation } from "react-router-dom";
+import { useLocale } from "../hooks/useLocale";
+import { switchPath, type Lang } from "../lib/routes";
+
+// All site languages, always visible (no dropdown). Real <a href> links so
+// crawlers can follow every language version from any page.
+const FOOTER_LANGS: { code: Lang; flag: string; label: string }[] = [
+  { code: "sq", flag: "🇦🇱", label: "Shqip" },
+  { code: "en", flag: "🇬🇧", label: "English" },
+  { code: "de", flag: "🇩🇪", label: "Deutsch" },
+  { code: "it", flag: "🇮🇹", label: "Italiano" },
+  { code: "fr", flag: "🇫🇷", label: "Français" },
+  { code: "es", flag: "🇪🇸", label: "Español" },
+  { code: "pl", flag: "🇵🇱", label: "Polski" },
+  { code: "cs", flag: "🇨🇿", label: "Čeština" },
+  { code: "he", flag: "🇮🇱", label: "עברית" },
+];
 
 function Footer() {
   const { t } = useTranslation();
   const logoUrl = useSiteLogo();
+  const { lang } = useLocale();
+  const location = useLocation();
   const addresses = (t("footer.addresses", { returnObjects: true }) as string[] | string);
   const addressList = Array.isArray(addresses)
     ? addresses
@@ -153,6 +172,31 @@ function Footer() {
             </div>
           </div>
         </div>
+
+        {/* Languages — all open, horizontal */}
+        <nav aria-label="Language" className="border-t border-white/10 pt-6 mb-6">
+          <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2">
+            {FOOTER_LANGS.map((l) => {
+              const active = l.code === lang;
+              return (
+                <li key={l.code}>
+                  <Link
+                    to={switchPath(location.pathname, lang, l.code) + location.search}
+                    hrefLang={l.code}
+                    lang={l.code}
+                    aria-current={active ? "page" : undefined}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs no-underline transition-colors ${
+                      active ? "bg-white/15 text-white font-semibold" : "text-neutral-400 hover:text-white hover:bg-white/10"
+                    }`}
+                  >
+                    <span className="text-sm leading-none" aria-hidden="true">{l.flag}</span>
+                    <span dir="auto">{l.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-neutral-500">© {new Date().getFullYear()} Rent Ride. {t("footer.rights")}</p>
