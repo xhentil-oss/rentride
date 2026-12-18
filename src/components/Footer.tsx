@@ -5,6 +5,7 @@ import { Car, FacebookLogo, InstagramLogo, MapPin, Phone, EnvelopeSimple } from 
 import { useSiteLogo } from "../hooks/useSiteLogo";
 import { Link, useLocation } from "react-router-dom";
 import { useLocale } from "../hooks/useLocale";
+import LangFlag from "./LangFlag";
 import { switchPath, type Lang } from "../lib/routes";
 
 // All site languages, always visible (no dropdown). Real <a href> links so
@@ -189,7 +190,7 @@ function Footer() {
                       active ? "bg-white/15 text-white font-semibold" : "text-neutral-400 hover:text-white hover:bg-white/10"
                     }`}
                   >
-                    <span className="text-sm leading-none" aria-hidden="true">{l.flag}</span>
+                    <LangFlag lang={l.code} className="w-5 h-auto" />
                     <span dir="auto">{l.label}</span>
                   </Link>
                 </li>

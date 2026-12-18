@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   CaretDown,
   SpinnerGap,
-  Globe,
   UserPlus,
   Star,
   SealCheck,
@@ -24,6 +23,7 @@ import { trackEvent } from "../lib/track";
 import { useLocale } from "../hooks/useLocale";
 import { useSiteLogo } from "../hooks/useSiteLogo";
 import LLink from "./LLink";
+import LangFlag from "./LangFlag";
 import { switchPath, type Lang } from "../lib/routes";
 
 // Google Identity Services — loaded lazily when the auth dropdown opens.
@@ -139,7 +139,7 @@ function LanguageLinks({ variant, onSelect }: { variant: "bar" | "grid"; onSelec
               onClick={onSelect}
               className={
                 variant === "bar"
-                  ? `inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium no-underline transition-colors ${
+                  ? `inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium no-underline transition-colors ${
                       active ? "bg-white/15 text-white font-semibold" : "text-neutral-400 hover:text-white hover:bg-white/10"
                     }`
                   : `flex items-center gap-2 px-2.5 py-2.5 rounded-lg text-xs no-underline border transition-colors ${
@@ -150,11 +150,13 @@ function LanguageLinks({ variant, onSelect }: { variant: "bar" | "grid"; onSelec
               }
             >
               {variant === "bar" ? (
-                // Codes only: flag emoji render as plain letters on Windows desktops.
-                <span className="tracking-wide">{info.code}</span>
+                <>
+                  <LangFlag lang={l} className="w-4 h-auto" />
+                  <span className="tracking-wide">{info.code}</span>
+                </>
               ) : (
                 <>
-                  <span className="text-base leading-none" aria-hidden="true">{info.flag}</span>
+                  <LangFlag lang={l} className="w-5 h-auto" />
                   <span className="truncate" lang={l} dir="auto">{info.label}</span>
                 </>
               )}
@@ -192,7 +194,7 @@ function LanguageSwitcher({ onAfterSelect }: { onAfterSelect?: () => void }) {
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <Globe size={14} weight="regular" className="text-neutral-600" />
+        <LangFlag lang={lang} className="w-5 h-auto" />
         <span>{current.code}</span>
         <CaretDown size={10} weight="bold" className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -210,7 +212,7 @@ function LanguageSwitcher({ onAfterSelect }: { onAfterSelect?: () => void }) {
                 }`}
                 role="menuitem"
               >
-                <span className="text-base leading-none">{info.flag}</span>
+                <LangFlag lang={l} className="w-5 h-auto" />
                 <span className="flex-1 text-start" lang={l} dir="auto">{info.label}</span>
                 {active && <span className="text-primary">✓</span>}
               </button>
@@ -838,7 +840,7 @@ export default function Header() {
           Trust points drop off as the width shrinks so the row never wraps. */}
       <div className="hidden md:block bg-navy-dark text-white text-xs">
         <div className="max-w-[1440px] mx-auto px-6 py-1.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 xl:gap-6 min-w-0 whitespace-nowrap">
+          <div className="flex items-center gap-4 xl:gap-6 min-w-0 overflow-hidden whitespace-nowrap">
           <span className="flex items-center gap-1.5">
             <Star size={11} weight="fill" className="text-yellow-400" />
             <span className="font-semibold">4.9/5</span>
